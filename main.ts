@@ -75,7 +75,12 @@ function main(): void {
   // Start from a clean output: a stale game/, screenshots/ or dossier.json
   // from an earlier run would make the dossier describe files that are not
   // this entry's. Anything else in the output directory is left alone.
-  makeDir(OUT_DIR);
+  // NOTE: /output itself is a mount the grader owns (mode 0777, root) and
+  // this program runs as uid 65534, so only create it if missing — never
+  // chmod it: chmod by a non-owner fails EPERM and kills the run. The
+  // directories this program creates inside /output are its own and are
+  // still chmodded 0755 by copyTree.
+  mkdirSync(OUT_DIR, { recursive: true });
   for (const name of ['game', 'screenshots', 'dossier.json']) {
     const target = join(OUT_DIR, name);
     if (existsSync(target)) rmSync(target, { recursive: true, force: true });
